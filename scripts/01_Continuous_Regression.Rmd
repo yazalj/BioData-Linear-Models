@@ -12,11 +12,11 @@ output:
 ## 1. Project Overview
 This analysis explores the relationship between morphological traits (horn size, mass) and the age of first reproduction in beetles using multiple linear regression.
 
+See the repository data notes for course provenance and known units. Original study identifiers were not supplied with these files.
+
 ## 2. Environment Setup & Data Loading
 ```{r setup, message=FALSE, warning=FALSE}
-# Clear environment and load packages
-rm(list=ls())
-pacman::p_load(car, ggpubr, effects, psych, lmtest)
+pacman::p_load(install = FALSE, car, ggpubr, effects, psych, lmtest)
 
 # Load data using relative paths
 df_beetle <- read.csv(file = "../data/beetle_age_first_rep_data.csv")
@@ -65,18 +65,20 @@ range(cooks.distance(mod1))
 plot(mod1, 4)
 max(cooks.distance(mod1)) > 1
 
-# Hatvalues and DFFITS
-range(hatvalues(mod1))
-plot(hatvalues(mod1), type = "h")
+# Flags are prompts for review, not automatic exclusions.
+plot(hatvalues(mod1), type = "h", main = "Hat values")
+signed_dffits <- dffits(mod1)
+dffits_limit <- 2 * sqrt(mod1$rank / nobs(mod1))
+plot(signed_dffits, main = "DFFITS")
+abline(h = c(-1, 1) * dffits_limit, lty = 2)
+which(abs(signed_dffits) > dffits_limit)
 
-range(dffits(mod1))
-plot(dffits(mod1))
-
-# DFBETAS
-mod1_dfbetas <- dfbeta(mod1)
-plot(mod1_dfbetas[,1], main="DFbetas: Intercept")
-plot(mod1_dfbetas[,2], main="DFbetas: Horn Size")
-plot(mod1_dfbetas[,3], main="DFbetas: Mass")
+# Standardized coefficient changes on deleting one observation.
+mod1_dfbetas <- dfbetas(mod1)
+colSums(abs(mod1_dfbetas) > 2 / sqrt(nobs(mod1)))
+plot(mod1_dfbetas[,1], main="DFBETAS: Intercept")
+plot(mod1_dfbetas[,2], main="DFBETAS: Horn Size")
+plot(mod1_dfbetas[,3], main="DFBETAS: Mass")
 ```
 
 ### 5.3 Model Comparison (ANOVA)

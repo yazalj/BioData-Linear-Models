@@ -1,62 +1,33 @@
-# BioData-Linear-Models: Statistical Modeling of Biological Data in R
+# Biological linear models in R
 
-## Context
-This project was developed as part of the "Statistics for Biologists using R" course at the University of Göttingen. The goal was to master the application of multiple linear regression and interaction modeling on real-world biological datasets.
+Three exercises from Statistics for Biologists using R at the University of Göttingen. I used the files supplied for coursework. I did not collect the observations. These examples demonstrate model interpretation, not verified findings about a particular wild population.
 
-## Overview
-This repository contains a series of reproducible R workflows for analyzing biological datasets using **Multiple Linear Regression**. The scripts demonstrate how to transition from raw biological data to statistically sound, publication-ready visualizations.
+## Data notes
 
-The workflows cover morphological traits (e.g., insect mass and reproductive age) and behavioral ecology (e.g., flight initiation distances in mammals), applying rigorous statistical checks at each step.
+I compared all three CSVs against the original course copies. The rows and headers match. Each file has an identifier column. The course copies do not establish original authorship, a publication, species, sampling design, or whether the values are simulated.
 
-## Technical Workflows Included
-1. **Continuous Variables (`01_Continuous_Regression.Rmd`)**
-   - Regression modeling using continuous predictors.
-   - Predicting age at first reproduction based on morphological mass.
-2. **Categorical Variables & Dummy Coding (`02_Categorical_Regression.Rmd`)**
-   - Handling non-numeric predictors (e.g., sex, dominance hierarchies).
-   - Releveling factors and setting reference categories.
-3. **Interaction Terms (`03_Interaction_Effects.Rmd`)**
-   - Modeling complex biological realities where variables depend on one another (e.g., the interaction between Sex and Season on behavioral traits).
+| File in `data/` | Rows | Response and predictors |
+| --- | ---: | --- |
+| beetle_age_first_rep_data.csv | 500 | Age at first reproduction (days), horn length (mm), mass (g per the course tutorial's axis label) |
+| fid_data.csv | 200 | Flight initiation distance (units unspecified), sex and dominance |
+| fid_sex_season_int.csv | 200 | Flight initiation distance (units unspecified), sex and season |
 
-## Tech Stack & Packages
-* **Language:** R
-* **Data Manipulation:** Base R, factors management
-* **Statistical Modeling and Data Visualization:** `lm()`, `car`, `effects`, `psych`, `ggpubr`, `lmtest`
+## Interpretation and checks
 
-## Key Competencies Demonstrated
-* Implementation of dummy coding and reference releveling for multi-level categorical variables.
-* Rigorous diagnostic testing for model assumptions (Normality, Homoscedasticity, Multicollinearity) and influential outlier detection (Cook's Distance, DFBETAS).
-* Creation of publication-quality effect displays featuring confidence bands to accurately visualize main effects and complex interaction terms.
+In the interaction exercise, the fitted female-minus-male difference was +8.43 in spring and −4.11 in autumn. The change between seasons was −12.54 (95% model-based interval −13.09 to −12.00). The additive and interaction models are compared using a nested F test. The plotted lines show the direction of the pattern. They cannot establish significance on their own.
 
-## Installation & Usage
-To run these workflows locally on your machine:
+All three reports now use the magnitude of signed DFFITS, with a screening threshold of `2 * sqrt(p/n)` where p is the model rank including the intercept. They use `dfbetas()` for standardized coefficient changes, screened at `2 / sqrt(n)`. Flags identify observations to inspect, not records to remove. The checks flagged 29, 12 and 13 observations by DFFITS respectively. No flagged rows were removed.
 
-1. **Clone the repository:**
-   
-   ````bash
-   git clone (https://github.com/yazalj/BioData-Linear-Models.git)
-   cd BioData-Linear-Models
-   ````
-   
-3. **Prerequisites:**
-   
-   Ensure you have R and RStudio installed.
-   
-4. **Install Dependencies:**
-   
-   The scripts utilize the `pacman` package manager for clean environment setup. You only need to install `pacman` directly; it will automatically install and load all other required packages when you run the scripts.
+## Reproduce
 
-   ````bash
-   install.packages("pacman")
-   ````
-   
-5. **Execution:**
+From the repository root, run `Rscript check.R` for base R checks. To regenerate the HTML reports and plots, use R with Pandoc available (or RStudio). Install the following packages once and then render in R.
 
-   - Open any of the .Rmd files located in the scripts/ directory using RStudio.
-
-   - Click the "Knit" button in RStudio. This will automatically execute the code, source the datasets from the data/ folder via relative paths, and generate a clean HTML report.
-
-
+```r
+install.packages(c("rmarkdown", "knitr", "pacman", "car", "ggpubr", "effects", "psych", "lmtest"))
+for (f in list.files("scripts", pattern = "[.]Rmd$", full.names = TRUE)) {
+  rmarkdown::render(f, envir = new.env())
+}
+```
 
 <table>
   <tr>

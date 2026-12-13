@@ -12,11 +12,11 @@ output:
 ## 1. Project Overview
 This analysis evaluates the Flight Initiation Distance (FID) in animals using categorical predictors (Sex and Dominance). It demonstrates how to handle dummy coding and establish reference levels in linear regression models.
 
+See the repository data notes for course provenance and known units. Original study identifiers were not supplied with these files.
+
 ## 2. Environment Setup & Data Pre-processing
 ```{r setup, message=FALSE, warning=FALSE}
-# Clear environment and load packages
-rm(list=ls())
-pacman::p_load(car, psych, lmtest, effects)
+pacman::p_load(install = FALSE, car, psych, lmtest, effects)
 
 # Load data using relative paths
 df_fid <- read.csv(file = "../data/fid_data.csv")
@@ -74,16 +74,20 @@ vif(mod1)
 plot(mod1, 4)
 max(cooks.distance(mod1)) > 1
 
-# Hatvalues and DFFITS
-plot(hatvalues(mod1), type = "h", main="Hatvalues")
-plot(dffits(mod1), main="DFFITS")
-max(dffits(mod1)) > 2
+# Flags are prompts for review, not automatic exclusions.
+plot(hatvalues(mod1), type = "h", main = "Hat values")
+signed_dffits <- dffits(mod1)
+dffits_limit <- 2 * sqrt(mod1$rank / nobs(mod1))
+plot(signed_dffits, main = "DFFITS")
+abline(h = c(-1, 1) * dffits_limit, lty = 2)
+which(abs(signed_dffits) > dffits_limit)
 
-# DFBETAS
-mod1_dfbetas <- dfbeta(mod1)
-plot(mod1_dfbetas[,1], main="DFbetas: Intercept")
-plot(mod1_dfbetas[,2], main="DFbetas: Sex (F)")
-plot(mod1_dfbetas[,3], main="DFbetas: Dominance (Dominant)")
+# Standardized coefficient changes on deleting one observation.
+mod1_dfbetas <- dfbetas(mod1)
+colSums(abs(mod1_dfbetas) > 2 / sqrt(nobs(mod1)))
+plot(mod1_dfbetas[,1], main="DFBETAS: Intercept")
+plot(mod1_dfbetas[,2], main="DFBETAS: Sex (F)")
+plot(mod1_dfbetas[,3], main="DFBETAS: Dominance (Dominant)")
 ```
 
 ### 5.3 Model Comparison (ANOVA)

@@ -12,11 +12,11 @@ output:
 ## 1. Project Overview
 This analysis investigates the interaction effects between categorical variables—specifically, how an animal's Sex and the Season interact to influence Flight Initiation Distance (FID). Modeling interactions is crucial for understanding complex biological dependencies.
 
+See the repository data notes for course provenance and known units. Original study identifiers were not supplied with these files.
+
 ## 2. Environment Setup & Data Pre-processing
 ```{r setup, message=FALSE, warning=FALSE}
-# Clear environment and load packages
-rm(list=ls())
-pacman::p_load(car, psych, lmtest, effects)
+pacman::p_load(install = FALSE, car, psych, lmtest, effects)
 
 # Load data using relative paths
 df_fid_int <- read.csv(file = "../data/fid_sex_season_int.csv")
@@ -77,17 +77,21 @@ vif(mod1)
 plot(mod1, 4)
 max(cooks.distance(mod1)) > 1
 
-# Hatvalues and DFFITS
-plot(hatvalues(mod1), type = "h", main="Hatvalues")
-plot(dffits(mod1), main="DFFITS")
-max(dffits(mod1)) > 2
+# Flags are prompts for review, not automatic exclusions.
+plot(hatvalues(mod1), type = "h", main = "Hat values")
+signed_dffits <- dffits(mod1)
+dffits_limit <- 2 * sqrt(mod1$rank / nobs(mod1))
+plot(signed_dffits, main = "DFFITS")
+abline(h = c(-1, 1) * dffits_limit, lty = 2)
+which(abs(signed_dffits) > dffits_limit)
 
-# DFBETAS (Evaluating impact on individual coefficients including the interaction)
-mod1_dfbetas <- dfbeta(mod1)
-plot(mod1_dfbetas[,1], main="DFbetas: Intercept (M, Spring)")
-plot(mod1_dfbetas[,2], main="DFbetas: Sex (F)")
-plot(mod1_dfbetas[,3], main="DFbetas: Season (Fall)")
-plot(mod1_dfbetas[,4], main="DFbetas: Interaction (F x Fall)")
+# Standardized coefficient changes on deleting one observation.
+mod1_dfbetas <- dfbetas(mod1)
+colSums(abs(mod1_dfbetas) > 2 / sqrt(nobs(mod1)))
+plot(mod1_dfbetas[,1], main="DFBETAS: Intercept (M, Spring)")
+plot(mod1_dfbetas[,2], main="DFBETAS: Sex (F)")
+plot(mod1_dfbetas[,3], main="DFBETAS: Season (Fall)")
+plot(mod1_dfbetas[,4], main="DFBETAS: Interaction (F x Fall)")
 ```
 
 ### 5.3 Model Comparison (ANOVA)
@@ -103,7 +107,13 @@ confint(object = mod1)
 ```
 
 ## 6. Visualization
-Visualizing the interaction effect. Non-parallel lines in the effect plot indicate a significant interaction between Sex and Season.
+The fitted female-minus-male contrast is positive in spring and negative in autumn.
+Non-parallel lines visualize this pattern. The nested model comparison above tests
+the interaction. Its estimate (fall contrast minus spring contrast) is
+`r round(coef(mod1)[4], 2)` with a 95% confidence interval of
+[`r round(confint(mod1)[4,1], 2)`, `r round(confint(mod1)[4,2], 2)`].
+The course file does not specify distance units or sampling design. Interpret
+this as an association within the exercise, without inferring causation.
 ```{r plot, echo=TRUE, fig.cap="Interaction Effect of Sex and Season on FID"}
 # Display interaction plot in the HTML document
 plot(allEffects(mod1))
